@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Tag;
+use Illuminate\Http\Request;
 
 class TagController extends Controller
 {
@@ -15,6 +15,7 @@ class TagController extends Controller
         Tag::create([
             'name' => $request->name,
         ]);
+
         return redirect('/admin');
     }
 
@@ -27,11 +28,12 @@ class TagController extends Controller
     {
 
         $request->validate([
-            'name' => 'required|string|max:50|unique:tags,name,' . $tag->id,
+            'name' => 'required|string|max:50|unique:tags,name,'.$tag->id,
         ]);
         $tag->update([
             'name' => $request->name,
         ]);
+
         return redirect('/admin');
     }
 
