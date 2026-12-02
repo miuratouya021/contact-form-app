@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\IndexContactRequest;
+use App\Http\Requests\Api\V1\IndexContactRequest;
 use App\Http\Requests\StoreContactRequest;
 use App\Http\Requests\UpdateContactRequest;
 use App\Http\Resources\ContactResource;
@@ -37,7 +37,9 @@ class ContactController extends Controller
             $query->whereDate('created_at', $request->date);
         }
 
-        $contacts = $query->paginate(15);
+        $perPage = $request->input('per_page', 15);
+
+        $contacts = $query->paginate($perPage);
 
         return ContactResource::collection($contacts);
     }
