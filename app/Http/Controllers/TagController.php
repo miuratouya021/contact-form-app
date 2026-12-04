@@ -2,19 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\StoreTagRequest;
+use App\Http\Requests\UpdateTagRequest;
 use App\Models\Tag;
 
 class TagController extends Controller
 {
-    public function store(Request $request)
+    public function store(StoreTagRequest $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:50|unique:tags',
-        ]);
         Tag::create([
             'name' => $request->name,
         ]);
+
         return redirect('/admin');
     }
 
@@ -23,15 +22,12 @@ class TagController extends Controller
         return view('admin.tags.edit', compact('tag'));
     }
 
-    public function update(Request $request, Tag $tag)
+    public function update(UpdateTagRequest $request, Tag $tag)
     {
-
-        $request->validate([
-            'name' => 'required|string|max:50|unique:tags,name,' . $tag->id,
-        ]);
         $tag->update([
             'name' => $request->name,
         ]);
+
         return redirect('/admin');
     }
 

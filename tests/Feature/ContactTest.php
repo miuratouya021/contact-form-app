@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
+use App\Models\User;
+use App\Models\Contact;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
-use App\Models\Category;
 
 class ContactTest extends TestCase
 {
@@ -85,5 +87,76 @@ class ContactTest extends TestCase
 
         // Assert
         $response->assertSessionHasErrors('first_name');
+    }
+
+    /** @test */
+    public function ログイン済みユーザーはCSVをダウンロードできる(): void
+    {
+        // Arrange
+        $user = User::factory()->create();
+
+        // Act
+        $response = $this->actingAs($user)->get(route('contacts.export'));
+
+        // Assert
+        $response->assertDownload('contacts.csv');
+    }
+
+    /** @test */
+    public function 未ログイン時にCSVをダウンロードできない(): void
+    {
+        // Act
+        $response = $this->get(route('contacts.export'));
+
+        // Assert
+        $response->assertRedirect(route('login'));
+    }
+
+    /** @test */
+    public function CSVにお問い合わせ情報が含まれる(): void
+    {
+        // Arrange
+        $user = User::factory()->create();
+        $category = Category::create([
+            'content' => 'テスト用カテゴリー',
+        ]);
+        $contact = Contact::factory()->create([
+            'category_id' => $category->id,
+        ]);
+
+        // Act
+        $response = $this->actingAs($user)->get(route('contacts.export'));
+
+        // Assert
+        $response->assertDownload('contacts.csv');
+        $content = $response->streamedContent();
+        $this->assertStringContainsString($contact->email, $content);
+    }
+
+    /** @test */
+    public function 性別で絞り込んだCSVを出力できる(): void
+    {
+        // Arrange
+        $user = User::factory()->create();
+        $category = Category::create([
+            'content' => 'テスト用カテゴリー',
+        ]);
+        $contact1 = Contact::factory()->create([
+            'category_id' => $category->id,
+            'gender' => 1,
+        ]);
+        $contact2 = Contact::factory()->create([
+            'category_id' => $category->id,
+            'gender' => 2,
+        ]);
+
+        // Act
+        $response = $this->actingAs($user)->get('/contacts/export?gender=1');
+
+        // Assert
+        $response->assertDownload('contacts.csv');
+        $content = $response->streamedContent();
+        $this->assertStringContainsString($contact1->email, $content);
+        $this->assertStringNotContainsString($contact2->email, $content);
     }
 }

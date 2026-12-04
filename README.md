@@ -82,6 +82,16 @@ DB_PASSWORD=password
 - 管理画面：http://localhost/admin
 - phpMyAdmin：http://localhost:8080
 
+## APIエンドポイント一覧
+
+| HTTPメソッド | エンドポイント             | 機能                 |
+| ------------ | -------------------------- | -------------------- |
+| GET          | /api/v1/contacts           | お問い合わせ一覧取得 |
+| GET          | /api/v1/contacts/{contact} | お問い合わせ詳細取得 |
+| POST         | /api/v1/contacts           | お問い合わせ登録     |
+| PUT/PATCH    | /api/v1/contacts/{contact} | お問い合わせ更新     |
+| DELETE       | /api/v1/contacts/{contact} | お問い合わせ削除     |
+
 ## テスト用アカウント
 
 - メールアドレス：test@example.com
@@ -92,3 +102,7 @@ DB_PASSWORD=password
 ```bash
 ./vendor/bin/sail artisan test
 ```
+
+## 作成者
+
+- GitHub: https://github.com/miuratouya021

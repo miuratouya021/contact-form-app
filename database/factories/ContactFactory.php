@@ -2,13 +2,12 @@
 
 namespace Database\Factories;
 
-use App\Models\Category;
 use App\Models\Contact;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Contact>
+ * @extends Factory<Contact>
  */
 class ContactFactory extends Factory
 {
@@ -22,6 +21,7 @@ class ContactFactory extends Factory
         $category_id = DB::table('categories')
             ->inRandomOrder()
             ->first();
+
         return [
             'category_id' => $category_id->id,
             'first_name' => fake()->firstName(),

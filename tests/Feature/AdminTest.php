@@ -2,12 +2,11 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
-use Tests\TestCase;
-use App\Models\User;
-use App\Models\Contact;
 use App\Models\Category;
+use App\Models\Contact;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class AdminTest extends TestCase
 {
@@ -136,5 +135,115 @@ class AdminTest extends TestCase
 
         // Assert
         $response->assertSessionHasErrors('date');
+    }
+
+    /** @test */
+    public function キーワードでお問い合わせを検索できる(): void
+    {
+        // Arrange
+        $user = User::factory()->create();
+
+        $category = Category::create([
+            'content' => '商品について',
+        ]);
+        $contact1 = Contact::factory()->create([
+            'category_id' => $category->id,
+            'last_name' => '山田',
+        ]);
+        $contact2 = Contact::factory()->create([
+            'category_id' => $category->id,
+            'last_name' => '佐藤',
+        ]);
+        // Act
+        $response = $this->actingAs($user)->get('/admin?keyword=山田');
+        // Assert
+        $response->assertStatus(200);
+
+        $response->assertSee($contact1->email);
+
+        $response->assertDontSee($contact2->email);
+    }
+
+    /** @test */
+    public function 性別でお問い合わせを検索できる(): void
+    {
+        // Arrange
+        $user = User::factory()->create();
+
+        $category = Category::create([
+            'content' => '商品について',
+        ]);
+        $contact1 = Contact::factory()->create([
+            'category_id' => $category->id,
+            'gender' => 1,
+        ]);
+        $contact2 = Contact::factory()->create([
+            'category_id' => $category->id,
+            'gender' => 2,
+        ]);
+        // Act
+        $response = $this->actingAs($user)->get('/admin?gender=1');
+        // Assert
+        $response->assertStatus(200);
+
+        $response->assertSee($contact1->email);
+
+        $response->assertDontSee($contact2->email);
+    }
+
+    /** @test */
+    public function カテゴリーでお問い合わせを検索できる(): void
+    {
+        // Arrange
+        $user = User::factory()->create();
+
+        $category1 = Category::create([
+            'content' => '商品について',
+        ]);
+
+        $category2 = Category::create([
+            'content' => 'その他',
+        ]);
+        $contact1 = Contact::factory()->create([
+            'category_id' => $category1->id,
+        ]);
+        $contact2 = Contact::factory()->create([
+            'category_id' => $category2->id,
+        ]);
+        // Act
+        $response = $this->actingAs($user)->get("/admin?category_id={$category1->id}");
+        // Assert
+        $response->assertStatus(200);
+
+        $response->assertSee($contact1->email);
+
+        $response->assertDontSee($contact2->email);
+    }
+
+    /** @test */
+    public function 日付でお問い合わせを検索できる(): void
+    {
+        // Arrange
+        $user = User::factory()->create();
+
+        $category = Category::create([
+            'content' => '商品について',
+        ]);
+        $contact1 = Contact::factory()->create([
+            'category_id' => $category->id,
+            'created_at' => '2026-12-01 10:00:00'
+        ]);
+        $contact2 = Contact::factory()->create([
+            'category_id' => $category->id,
+            'created_at' => '2026-12-02 10:00:00'
+        ]);
+        // Act
+        $response = $this->actingAs($user)->get('/admin?date=2026-12-01');
+        // Assert
+        $response->assertStatus(200);
+
+        $response->assertSee($contact1->email);
+
+        $response->assertDontSee($contact2->email);
     }
 }

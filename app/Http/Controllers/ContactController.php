@@ -2,20 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
-use App\Models\Tag;
-use App\Models\Contact;
-use App\Http\Requests\StoreContactRequest;
 use App\Http\Requests\ExportContactRequest;
+use App\Http\Requests\StoreContactRequest;
+use App\Models\Category;
+use App\Models\Contact;
+use App\Models\Tag;
 
 class ContactController extends Controller
 {
-
     // お問い合わせフォームの入力ページ
     public function index()
     {
         $categories = Category::all();
-
         $tags = Tag::all();
 
         return view('contact.index', compact('categories', 'tags'));
@@ -66,9 +64,9 @@ class ContactController extends Controller
 
         if ($request->filled('keyword')) {
             $query->where(function ($query) use ($keyword) {
-                $query->where('first_name', 'like', '%' . $keyword . '%')
-                    ->orWhere('last_name', 'like', '%' . $keyword . '%')
-                    ->orWhere('email', 'like', '%' . $keyword . '%');
+                $query->where('first_name', 'like', '%'.$keyword.'%')
+                    ->orWhere('last_name', 'like', '%'.$keyword.'%')
+                    ->orWhere('email', 'like', '%'.$keyword.'%');
             });
         }
 
@@ -118,7 +116,7 @@ class ContactController extends Controller
             foreach ($contacts as $contact) {
                 fputcsv($file, [
                     $contact->id,
-                    $contact->first_name . ' ' . $contact->last_name,
+                    $contact->first_name.' '.$contact->last_name,
                     $genderLabels[$contact->gender],
                     $contact->email,
                     $contact->tel,
